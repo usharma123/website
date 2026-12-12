@@ -24,12 +24,23 @@ const HISTORY_KEY = 'guest-sh:history'
 const LOGIN_KEY = 'guest-sh:last-login'
 const HOME: ShellState = { cwd: [], prev: [] }
 
+function readHistory(): string[] {
+  try {
+    const entries = JSON.parse(localStorage.getItem(HISTORY_KEY) ?? '[]')
+    if (Array.isArray(entries))
+      return entries.filter((v) => typeof v === 'string').slice(0, 100)
+  } catch {
+    // Start with an empty history if storage is unavailable or malformed.
+  }
+  return []
+}
+
 function Prompt({ cwd }: { cwd: string[] }) {
   return (
     <span className="shrink-0 whitespace-pre">
       <span className="text-[#7fd1a4]">guest@utsav</span>{' '}
       <span className="text-[#9cc0ff]">{displayPath(cwd)}</span>
-      <span className="text-[#7f8a9c]"> % </span>
+      <span className="text-[#9daac0]"> % </span>
     </span>
   )
 }
@@ -40,8 +51,7 @@ export default function Terminal() {
   const [value, setValue] = useState('')
   const [shell, setShell] = useState<ShellState>(HOME)
 
-  // History and counters never render directly, so they live in refs.
-  const history = useRef<string[]>([])
+  const [history, setHistory] = useState(readHistory)
   const cursor = useRef(-1)
   const draft = useRef('')
   const nextId = useRef(0)
@@ -84,15 +94,18 @@ export default function Terminal() {
 
   function submit(raw: string) {
     const current = shellRef.current
+    let entries = history
     if (raw.trim()) {
-      history.current = [
-        raw,
-        ...history.current.filter((h) => h !== raw),
-      ].slice(0, 100)
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(history.current))
+      entries = [raw, ...history.filter((h) => h !== raw)].slice(0, 100)
+      setHistory(entries)
+      try {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(entries))
+      } catch {
+        // The in-memory history still works in restricted browsers.
+      }
     }
     cursor.current = -1
-    const res = execute(raw, current, { ...env, history: history.current })
+    const res = execute(raw, current, { ...env, history: entries })
     if (res.clear) {
       setLines([])
       if (res.out) push({ output: res.out })
@@ -107,13 +120,13 @@ export default function Terminal() {
 
   // A real shell greets you with your last login, so this one does too.
   useEffect(() => {
+    let last
     try {
-      history.current = JSON.parse(localStorage.getItem(HISTORY_KEY) ?? '[]')
+      last = localStorage.getItem(LOGIN_KEY)
+      localStorage.setItem(LOGIN_KEY, new Date().toISOString())
     } catch {
-      history.current = []
+      // No login timestamp to persist.
     }
-    const last = localStorage.getItem(LOGIN_KEY)
-    localStorage.setItem(LOGIN_KEY, new Date().toISOString())
     const when = last
       ? new Date(last).toLocaleString(undefined, {
           weekday: 'short',
@@ -128,7 +141,7 @@ export default function Terminal() {
       {
         id,
         output: (
-          <div className="text-[#7f8a9c]">
+          <div className="text-[#9daac0]">
             <div>
               {when
                 ? `Last login: ${when} on ttys001`
@@ -153,15 +166,13 @@ export default function Terminal() {
   // tab completion, shown dimmed after the cursor.
   const ghost = useMemo(() => {
     if (!value.trim()) return ''
-    const fromHistory = history.current.find(
-      (h) => h.startsWith(value) && h !== value,
-    )
+    const fromHistory = history.find((h) => h.startsWith(value) && h !== value)
     if (fromHistory) return fromHistory.slice(value.length)
     const c = complete(value, shell, root)
     return c.options.length === 0 && c.value.startsWith(value)
       ? c.value.slice(value.length).trimEnd()
       : ''
-  }, [value, shell, root])
+  }, [value, history, shell, root])
 
   function onKeyDown(e: KeyboardEvent<HTMLInputElement>) {
     const atEnd = e.currentTarget.selectionStart === value.length
@@ -170,7 +181,7 @@ export default function Terminal() {
       e.preventDefault()
       submit(value)
       setValue('')
-    } else if (e.key === 'Tab') {
+    } else if (e.key === 'Tab' && !e.shiftKey && value.trim()) {
       e.preventDefault()
       const c = complete(value, shell, root)
       if (c.options.length > 1)
@@ -194,11 +205,11 @@ export default function Terminal() {
         -1,
         Math.min(
           cursor.current + (e.key === 'ArrowUp' ? 1 : -1),
-          history.current.length - 1,
+          history.length - 1,
         ),
       )
       cursor.current = i
-      setValue(i >= 0 ? history.current[i] : draft.current)
+      setValue(i >= 0 ? history[i] : draft.current)
     } else if (e.ctrlKey && e.key === 'c') {
       e.preventDefault()
       push({ cwd: shell.cwd, input: `${value}^C` })
@@ -238,7 +249,7 @@ export default function Terminal() {
             className="pointer-events-none absolute inset-0 overflow-hidden whitespace-pre"
           >
             <span className="invisible">{value}</span>
-            <span className="text-[#7f8a9c]/70">{ghost}</span>
+            <span className="text-[#9daac0]/70">{ghost}</span>
           </span>
           <input
             ref={input}

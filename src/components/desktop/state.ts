@@ -1,4 +1,4 @@
-import { appForPath, type WinId } from './apps'
+import { appForPath, type WinId } from './apps.ts'
 
 export type Rect = { x: number; y: number; w: number; h: number }
 

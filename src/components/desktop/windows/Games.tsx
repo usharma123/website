@@ -1,7 +1,7 @@
 'use client'
 
+import { AppLink } from '../AppLink'
 import { APPS, GAMES } from '../apps'
-import { useDesktop } from '../context'
 import type { Card } from '../games/cards'
 import PlayingCard, { CardBack } from '../games/PlayingCard'
 import styles from '../games/table.module.css'
@@ -28,9 +28,9 @@ const ABOUT: Record<(typeof GAMES)[number], { blurb: string; hand: Face[] }> = {
 }
 
 export default function Games() {
-  const { open } = useDesktop()
   return (
     <div>
+      <h1 className="sr-only">Games</h1>
       <Toolbar>
         <span className="text-muted mr-auto font-mono text-[12px]">
           ~/games
@@ -39,28 +39,21 @@ export default function Games() {
           {GAMES.length} items
         </span>
       </Toolbar>
-      <div className="grid gap-3 p-4 sm:grid-cols-3">
+      <div className="mx-auto grid max-w-[900px] gap-3 p-4 @xl:grid-cols-3">
         {GAMES.map((id) => (
-          <GameTile key={id} id={id} onOpen={() => open(id)} />
+          <GameTile key={id} id={id} />
         ))}
       </div>
     </div>
   )
 }
 
-function GameTile({
-  id,
-  onOpen,
-}: {
-  id: (typeof GAMES)[number]
-  onOpen: () => void
-}) {
+function GameTile({ id }: { id: (typeof GAMES)[number] }) {
   const { blurb, hand } = ABOUT[id]
   return (
-    <button
-      type="button"
-      onClick={onOpen}
-      className="group border-ink bg-paper flex flex-col overflow-hidden rounded-md border-[1.5px] text-left"
+    <AppLink
+      app={id}
+      className="group border-ink bg-paper hover:bg-accent-soft flex flex-col overflow-hidden rounded-md border-[1.5px] text-left shadow-[2px_2px_var(--color-ink)] active:translate-y-px active:shadow-none"
     >
       <div className={styles.preview} aria-hidden="true">
         {hand.map((face, i) =>
@@ -77,6 +70,6 @@ function GameTile({
         </span>
         <p className="text-muted mt-1 text-[13.5px] leading-snug">{blurb}</p>
       </div>
-    </button>
+    </AppLink>
   )
 }

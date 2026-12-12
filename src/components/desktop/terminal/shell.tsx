@@ -43,7 +43,7 @@ type Command = {
 /* ---- Output pieces ---------------------------------------------------------- */
 
 const tone = {
-  dim: 'text-[#7f8a9c]',
+  dim: 'text-[#9daac0]',
   dir: 'text-[#cdbdff]',
   path: 'text-[#9cc0ff]',
   ok: 'text-[#7fd1a4]',
@@ -76,7 +76,7 @@ function Run({
       type="button"
       title={cmd}
       onClick={() => env.run(cmd)}
-      className={`${className} rounded-sm text-left underline decoration-[#7f8a9c]/60 decoration-dotted underline-offset-[3px] hover:bg-white/5 hover:decoration-solid`}
+      className={`${className} rounded-sm text-left underline decoration-[#9daac0]/60 decoration-dotted underline-offset-[3px] hover:bg-white/5 hover:decoration-solid`}
     >
       {children}
     </button>

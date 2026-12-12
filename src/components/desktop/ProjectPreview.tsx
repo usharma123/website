@@ -24,7 +24,7 @@ export default function ProjectPreview({
   /** Load immediately — for previews that are visible on first paint. */
   eager?: boolean
 }) {
-  const h = tall ? 'h-[240px]' : 'h-[140px]'
+  const h = tall ? 'aspect-2/1' : 'aspect-[2.3]'
 
   if (project.screenshot) {
     return (
@@ -35,7 +35,7 @@ export default function ProjectPreview({
           fill
           loading={eager ? 'eager' : 'lazy'}
           sizes="(max-width: 768px) 100vw, 640px"
-          className="object-cover object-top"
+          className={tall ? 'object-contain' : 'object-cover object-top'}
         />
       </div>
     )

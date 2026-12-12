@@ -4,8 +4,7 @@ import { createContext, useContext } from 'react'
 
 import type { PostMeta } from '@/lib/posts'
 import type { WinId } from './apps'
-
-export type Wallpaper = 'dots' | 'grid' | 'plain'
+import type { Wallpaper } from './wallpapers'
 
 export type DesktopApi = {
   posts: PostMeta[]
@@ -16,6 +15,7 @@ export type DesktopApi = {
   /** Called by the post route so the reader window tracks what's loaded. */
   mountPost: (slug: string) => () => void
   openSearch: () => void
+  openWallpapers: () => void
   wallpaper: Wallpaper
   setWallpaper: (w: Wallpaper) => void
 }

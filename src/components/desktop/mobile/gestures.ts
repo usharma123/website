@@ -1,7 +1,7 @@
 export const PHONE_MEDIA =
   '(max-width: 767px), (pointer: coarse) and (max-width: 1023px)'
 
-export type PhoneView = 'home' | 'app' | 'recents' | 'search'
+export type PhoneView = 'home' | 'app' | 'recents'
 
 export function navigationGesture(
   dx: number,

@@ -1,12 +1,14 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import Image from 'next/image'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 
 import { PROFILE } from '@/data/resume'
-import { APPS, DESKTOP_APPS, type WinId } from './apps'
+import { APPS, DESKTOP_APPS, TASKBAR_HEIGHT, type WinId } from './apps'
 import { useDesktop } from './context'
 import { Icon, type IconName } from './icons'
 import type { Win } from './state'
+import styles from './taskbar.module.css'
 
 type Props = {
   wins: Win[]
@@ -14,6 +16,8 @@ type Props = {
   titleOf: (id: WinId) => string
   iconOf: (id: WinId) => IconName
   onTask: (id: WinId) => void
+  showingDesktop: boolean
+  onToggleDesktop: () => void
 }
 
 export default function Taskbar({
@@ -22,51 +26,127 @@ export default function Taskbar({
   titleOf,
   iconOf,
   onTask,
+  showingDesktop,
+  onToggleDesktop,
 }: Props) {
+  const { openSearch, openWallpapers } = useDesktop()
+  const desktopLabel = showingDesktop ? 'Restore windows' : 'Show desktop'
+  const tasks = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    tasks.current?.querySelector('[aria-pressed=true]')?.scrollIntoView({
+      block: 'nearest',
+      inline: 'nearest',
+    })
+  }, [focusedId, showingDesktop])
+
   return (
-    <footer className="border-ink bg-chrome absolute inset-x-0 bottom-0 z-[100000] flex h-11 items-center gap-1.5 border-t-[1.5px] px-1.5">
+    <footer className={styles.bar} style={{ height: TASKBAR_HEIGHT }}>
       <StartMenu />
-      <div className="flex min-w-0 flex-1 gap-1 overflow-x-auto">
-        {wins.map((w) => {
-          const active = focusedId === w.id && !w.minimized
-          return (
-            <button
-              key={w.id}
-              type="button"
-              onClick={() => onTask(w.id)}
-              aria-pressed={active}
-              className={`flex h-8 max-w-[180px] shrink-0 items-center gap-1.5 rounded border-[1.5px] px-2 text-[12.5px] font-medium ${
-                active
-                  ? 'border-ink bg-paper shadow-[inset_0_-2px_0_var(--color-accent)]'
-                  : 'text-muted hover:border-ink/30 hover:text-ink border-transparent'
-              }`}
-            >
-              <Icon name={iconOf(w.id)} size={16} />
-              <span className="truncate">{titleOf(w.id)}</span>
-            </button>
-          )
-        })}
+      <button
+        type="button"
+        className={styles.search}
+        onClick={openSearch}
+        aria-label="Search"
+        aria-keyshortcuts="Meta+K Control+K"
+        title="Search apps, projects, and posts (⌘K or Ctrl+K)"
+      >
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          aria-hidden="true"
+        >
+          <circle cx="8" cy="8" r="5.5" />
+          <path d="M12 12l6 6" />
+        </svg>
+        <span>Search</span>
+        <kbd>⌘ K</kbd>
+      </button>
+      <div className={styles.tasks} ref={tasks}>
+        {wins.map((w) => (
+          <button
+            key={w.id}
+            type="button"
+            title={titleOf(w.id)}
+            onClick={() => onTask(w.id)}
+            aria-pressed={!showingDesktop && focusedId === w.id}
+          >
+            <Icon name={iconOf(w.id)} size={21} />
+            <span className="truncate">{titleOf(w.id)}</span>
+          </button>
+        ))}
       </div>
-      <div className="text-muted hidden items-center gap-3 pr-2 font-mono text-[12px] sm:flex">
-        <span>{PROFILE.location.replace('Pennsylvania', 'PA')}</span>
+      <div className={styles.tray}>
+        <button
+          type="button"
+          onClick={openWallpapers}
+          title="Change wallpaper"
+          aria-label="Change wallpaper"
+        >
+          <Icon name="landscape" />
+        </button>
         <Clock />
+        <button
+          type="button"
+          onClick={onToggleDesktop}
+          title={desktopLabel}
+          aria-label={desktopLabel}
+          aria-pressed={showingDesktop}
+          disabled={!focusedId}
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            aria-hidden="true"
+          >
+            <rect x="1.5" y="2.5" width="17" height="12" rx="1" />
+            <path d="M10 14v3m-5 1h10" />
+          </svg>
+        </button>
       </div>
     </footer>
   )
 }
 
+function subscribeClock(onChange: () => void) {
+  let timer: number
+  function schedule() {
+    timer = window.setTimeout(
+      () => {
+        onChange()
+        schedule()
+      },
+      60_000 - (Date.now() % 60_000),
+    )
+  }
+  schedule()
+  return () => clearTimeout(timer)
+}
+
 function Clock() {
-  const [now, setNow] = useState<Date | null>(null)
-  useEffect(() => {
-    setNow(new Date())
-    const t = setInterval(() => setNow(new Date()), 15_000)
-    return () => clearInterval(t)
-  }, [])
-  // Rendered only in the browser so the server's clock never leaks in.
-  if (!now) return <span className="w-[64px]" />
+  const minute = useSyncExternalStore(
+    subscribeClock,
+    () => Math.floor(Date.now() / 60_000),
+    () => null,
+  )
+  const now = minute === null ? null : new Date(minute * 60_000)
   return (
-    <time className="text-ink w-[64px] text-right" dateTime={now.toISOString()}>
-      {now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
+    <time dateTime={now?.toISOString()}>
+      <span>
+        {now?.toLocaleDateString('en-US', {
+          weekday: 'short',
+          month: 'short',
+          day: 'numeric',
+        })}
+      </span>
+      {now?.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
     </time>
   )
 }
@@ -75,13 +155,19 @@ function StartMenu() {
   const { open } = useDesktop()
   const [isOpen, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     if (!isOpen) return
     const onDown = (e: PointerEvent) => {
       if (!ref.current?.contains(e.target as Node)) setOpen(false)
     }
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false)
+        trigger.current?.focus()
+      }
+    }
     window.addEventListener('pointerdown', onDown)
     window.addEventListener('keydown', onKey)
     return () => {
@@ -90,68 +176,65 @@ function StartMenu() {
     }
   }, [isOpen])
 
-  const item =
-    'flex w-full items-center gap-2.5 rounded px-2 py-1.5 text-left text-[13.5px] hover:bg-ink hover:text-paper'
-
   return (
-    <div ref={ref} className="relative">
+    <div
+      ref={ref}
+      className="relative"
+      onBlur={(e) => {
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget))
+          setOpen(false)
+      }}
+    >
       <button
         type="button"
+        ref={trigger}
         aria-expanded={isOpen}
         onClick={() => setOpen((o) => !o)}
-        className={`border-ink flex h-8 items-center gap-2 rounded border-[1.5px] px-2.5 text-[13px] font-semibold ${
-          isOpen ? 'bg-ink text-paper' : 'bg-marker'
-        }`}
+        className={styles.start}
       >
-        <span className="font-mono text-[11px] tracking-tight">u/s</span>
-        <span className="hidden sm:inline">Utsav</span>
+        <Icon name="flower" size={26} />
+        Start
       </button>
-
-      {isOpen ? (
-        <div className="border-ink bg-paper absolute bottom-11 left-0 w-64 rounded-lg border-[1.5px] p-1.5 shadow-[0_24px_48px_-24px_rgb(20_27_38/0.45)]">
-          <div className="border-rule border-b-[1.5px] border-dashed px-2 pt-1 pb-2">
-            <div className="font-semibold">{PROFILE.name}</div>
-            <div className="text-muted text-[12.5px]">{PROFILE.headline}</div>
-          </div>
-          <div className="py-1">
-            {DESKTOP_APPS.map((id) => (
-              <button
-                key={id}
-                type="button"
-                className={item}
-                onClick={() => {
-                  open(id)
-                  setOpen(false)
-                }}
-              >
-                <Icon name={APPS[id].icon} size={20} />
-                {APPS[id].label}
-              </button>
-            ))}
-          </div>
-          <div className="border-rule border-t-[1.5px] border-dashed pt-1">
-            <a
-              className={item}
-              href={PROFILE.github}
-              target="_blank"
-              rel="noreferrer"
+      {isOpen && (
+        <nav className={styles.menu} aria-label="Start menu">
+          <header>
+            <Image
+              src="/avatar.png"
+              alt=""
+              width={44}
+              height={48}
+              className="border-ink rounded border"
+            />
+            <div>
+              <strong>{PROFILE.name}</strong>
+              <p>Software engineer at CLS</p>
+            </div>
+          </header>
+          {DESKTOP_APPS.map((id) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => {
+                open(id)
+                setOpen(false)
+              }}
             >
-              GitHub <span className="ml-auto">↗</span>
+              <Icon name={APPS[id].icon} size={22} />
+              {APPS[id].label}
+              {id === 'terminal' && <kbd className="ml-auto">`</kbd>}
+            </button>
+          ))}
+          <div>
+            <a href={PROFILE.github} target="_blank" rel="noreferrer">
+              GitHub ↗
             </a>
-            <a
-              className={item}
-              href={PROFILE.linkedin}
-              target="_blank"
-              rel="noreferrer"
-            >
-              LinkedIn <span className="ml-auto">↗</span>
+            <a href={PROFILE.linkedin} target="_blank" rel="noreferrer">
+              LinkedIn ↗
             </a>
-            <a className={item} href={`mailto:${PROFILE.email}`}>
-              Email <span className="ml-auto">↗</span>
-            </a>
+            <a href={`mailto:${PROFILE.email}`}>Email ↗</a>
           </div>
-        </div>
-      ) : null}
+        </nav>
+      )}
     </div>
   )
 }

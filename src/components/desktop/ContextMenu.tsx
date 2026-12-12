@@ -2,13 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from 'react'
 
-import { useDesktop, type Wallpaper } from './context'
-
-const WALLPAPERS: { id: Wallpaper; label: string }[] = [
-  { id: 'dots', label: 'Dots' },
-  { id: 'grid', label: 'Blueprint grid' },
-  { id: 'plain', label: 'Plain' },
-]
+import { useDesktop } from './context'
 
 type Props = {
   x: number
@@ -25,7 +19,7 @@ export default function ContextMenu({
   onArrange,
   onCloseAll,
 }: Props) {
-  const { open, openSearch, wallpaper, setWallpaper } = useDesktop()
+  const { open, openSearch, openWallpapers } = useDesktop()
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -78,18 +72,7 @@ export default function ContextMenu({
       <Item onClick={act(onArrange)}>Arrange windows</Item>
       <Item onClick={act(onCloseAll)}>Close all windows</Item>
       <Rule />
-      <div className="text-muted px-2 pt-1 pb-0.5 font-mono text-[11px]">
-        wallpaper
-      </div>
-      {WALLPAPERS.map((w) => (
-        <Item
-          key={w.id}
-          checked={wallpaper === w.id}
-          onClick={act(() => setWallpaper(w.id))}
-        >
-          {w.label}
-        </Item>
-      ))}
+      <Item onClick={act(openWallpapers)}>Change wallpaper…</Item>
     </div>
   )
 }
@@ -97,25 +80,19 @@ export default function ContextMenu({
 function Item({
   onClick,
   hint,
-  checked,
   children,
 }: {
   onClick: () => void
   hint?: string
-  checked?: boolean
   children: ReactNode
 }) {
   return (
     <button
       type="button"
-      role={checked === undefined ? 'menuitem' : 'menuitemradio'}
-      aria-checked={checked}
+      role="menuitem"
       onClick={onClick}
       className="hover:bg-ink hover:text-paper focus-visible:bg-ink focus-visible:text-paper flex w-full items-center gap-2 rounded px-2 py-1.5 text-left outline-none"
     >
-      {checked !== undefined ? (
-        <span className="w-3 text-center">{checked ? '●' : ''}</span>
-      ) : null}
       <span className="flex-1">{children}</span>
       {hint ? (
         <span className="font-mono text-[11px] opacity-60">{hint}</span>

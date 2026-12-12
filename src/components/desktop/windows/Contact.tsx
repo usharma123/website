@@ -1,37 +1,30 @@
-'use client'
-
-import { useState } from 'react'
-
 import { PROFILE } from '@/data/resume'
+import CopyButton from '../CopyButton'
+import { Icon } from '../icons'
 
 export default function Contact() {
-  const [copied, setCopied] = useState(false)
   return (
-    <div className="space-y-4 px-6 py-5">
-      <p className="text-[15px] leading-relaxed">
-        Email is the fastest way to reach me. Happy to talk about agent tooling,
-        terminals, or whatever you’re building.
+    <div className="mx-auto flex min-h-full max-w-[450px] flex-col items-center justify-center px-6 py-6 text-center">
+      <h1 className="font-pixel flex items-center gap-3 text-[42px] leading-none">
+        <Icon name="mail" size={44} /> Say hello!
+      </h1>
+      <p className="mt-4 max-w-[38ch] text-[15px] leading-relaxed text-pretty">
+        Email is the fastest way to reach me. I’m happy to talk about agent
+        tooling, terminals, or whatever you’re building.
       </p>
-      <div className="border-ink bg-chrome flex items-center gap-2 rounded-md border-[1.5px] p-1.5 pl-3">
-        <span className="min-w-0 flex-1 truncate font-mono text-[13px]">
-          {PROFILE.email}
-        </span>
-        <button
-          type="button"
-          className="btn"
-          onClick={() => {
-            void navigator.clipboard.writeText(PROFILE.email)
-            setCopied(true)
-            setTimeout(() => setCopied(false), 1500)
-          }}
-        >
-          {copied ? 'Copied' : 'Copy'}
-        </button>
-        <a className="btn btn-primary" href={`mailto:${PROFILE.email}`}>
-          Write
+      <a
+        href={`mailto:${PROFILE.email}`}
+        className="mt-4 font-mono text-sm font-medium hover:underline"
+      >
+        {PROFILE.email}
+      </a>
+      <div className="mt-3 flex flex-wrap justify-center gap-3">
+        <a href={`mailto:${PROFILE.email}`} className="btn btn-primary">
+          Write email ↗
         </a>
+        <CopyButton text={PROFILE.email} label="Copy email" />
       </div>
-      <p className="flex gap-5 text-[14.5px]">
+      <div className="border-rule mt-6 flex w-full justify-center gap-6 border-t border-dashed pt-4 text-sm">
         <a
           className="link"
           href={PROFILE.github}
@@ -48,7 +41,7 @@ export default function Contact() {
         >
           LinkedIn ↗
         </a>
-      </p>
+      </div>
     </div>
   )
 }

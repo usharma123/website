@@ -1,27 +1,50 @@
 'use client'
 
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 
 import type { PostMeta } from '@/lib/posts'
 import { formatDate } from '@/lib/format'
+import { AppLink } from '../AppLink'
+import CopyButton from '../CopyButton'
 import { useDesktop } from '../context'
+import { Toolbar } from '../Window'
 
 /** The reader window's body. The article itself comes from the post route. */
 export default function Post({
+  slug,
   loading,
   children,
 }: {
+  slug: string | null
   loading: boolean
   children: ReactNode
 }) {
+  const reader = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    reader.current?.closest('.window-content')?.scrollTo(0, 0)
+  }, [slug])
   return (
-    <div className="relative min-h-full">
-      {loading ? (
-        <div className="bg-paper/80 text-muted absolute inset-0 z-10 grid place-items-center font-mono text-[12.5px]">
-          opening…
-        </div>
-      ) : null}
-      {children}
+    <div ref={reader} className="min-h-full">
+      <Toolbar>
+        <AppLink
+          app="writing"
+          className="mr-auto py-1 font-semibold hover:underline"
+        >
+          ← All writing
+        </AppLink>
+        {slug && (
+          <CopyButton key={slug} path={`/blog/${slug}`} label="Copy link" />
+        )}
+      </Toolbar>
+      {loading && (
+        <p
+          className="text-muted p-10 text-center font-mono text-sm"
+          role="status"
+        >
+          Opening post…
+        </p>
+      )}
+      <div hidden={loading}>{children}</div>
     </div>
   )
 }

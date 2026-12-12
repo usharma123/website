@@ -118,7 +118,7 @@ sitefs demo --session .sitefs-demo
 
 ## How it relates to UI-tester
 
-|              | **UI-tester**                     | **SiteFS**                                |
+| Feature      | **UI-tester**                     | **SiteFS**                                |
 | ------------ | --------------------------------- | ----------------------------------------- |
 | Interface    | Ink TUI with LLM planner/judge    | CLI shell + MCP tools                     |
 | Intelligence | LLM generates adaptive test plans | Agent brings its own reasoning            |

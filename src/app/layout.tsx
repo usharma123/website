@@ -1,5 +1,10 @@
 import type { Metadata, Viewport } from 'next'
-import { IBM_Plex_Mono, Instrument_Sans } from 'next/font/google'
+import {
+  Caveat,
+  IBM_Plex_Mono,
+  Instrument_Sans,
+  Jersey_10,
+} from 'next/font/google'
 
 import Desktop from '@/components/desktop/Desktop'
 import { PROFILE } from '@/data/resume'
@@ -14,6 +19,17 @@ const mono = IBM_Plex_Mono({
   subsets: ['latin'],
   weight: ['400', '500', '600'],
   variable: '--font-plex-mono',
+})
+const pixel = Jersey_10({
+  weight: '400',
+  subsets: ['latin'],
+  variable: '--font-jersey',
+})
+const handwriting = Caveat({
+  weight: '600',
+  subsets: ['latin'],
+  variable: '--font-caveat',
+  preload: false,
 })
 
 export const viewport: Viewport = {
@@ -34,7 +50,10 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+    <html
+      lang="en"
+      className={`${sans.variable} ${mono.variable} ${pixel.variable} ${handwriting.variable}`}
+    >
       <body>
         <Desktop posts={getPosts()}>{children}</Desktop>
       </body>

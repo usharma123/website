@@ -165,30 +165,29 @@ const Packet28 = () => (
       </div>
       <pre className="px-4 py-2 text-[11.5px] leading-[1.55]">
         {'{\n  '}
-        <span className={lil}>"packet_type"</span>:{' '}
-        <span className={grn}>"suite.diff.analyze.v1"</span>
+        <span className={lil}>{'"packet_type"'}</span>:{' '}
+        <span className={grn}>{'"suite.diff.analyze.v1"'}</span>
         {',\n  '}
-        <span className={lil}>"summary"</span>:{' '}
+        <span className={lil}>{'"summary"'}</span>:{' '}
         <span className={grn}>
-          "3 files changed, coverage{'\n'}
-          {'    '}dropped 2.1% in AuthService"
+          {'"3 files changed, coverage\n    dropped 2.1% in AuthService"'}
         </span>
         {',\n  '}
-        <span className={lil}>"files"</span>: [{'{ '}
-        <span className={lil}>"path"</span>:{' '}
-        <span className={grn}>"src/auth.rs"</span>,{' '}
-        <span className={lil}>"relevance"</span>:{' '}
+        <span className={lil}>{'"files"'}</span>: [{'{ '}
+        <span className={lil}>{'"path"'}</span>:{' '}
+        <span className={grn}>{'"src/auth.rs"'}</span>,{' '}
+        <span className={lil}>{'"relevance"'}</span>:{' '}
         <span className={cly}>0.75</span>
         {' }],\n  '}
-        <span className={lil}>"symbols"</span>: [{'{ '}
-        <span className={lil}>"name"</span>:{' '}
-        <span className={grn}>"AuthService"</span>,{' '}
-        <span className={lil}>"relevance"</span>:{' '}
+        <span className={lil}>{'"symbols"'}</span>: [{'{ '}
+        <span className={lil}>{'"name"'}</span>:{' '}
+        <span className={grn}>{'"AuthService"'}</span>,{' '}
+        <span className={lil}>{'"relevance"'}</span>:{' '}
         <span className={cly}>0.9</span>
         {' }],\n  '}
-        <span className={lil}>"provenance"</span>: {'{ '}
-        <span className={lil}>"git_base"</span>:{' '}
-        <span className={grn}>"origin/main"</span>
+        <span className={lil}>{'"provenance"'}</span>: {'{ '}
+        <span className={lil}>{'"git_base"'}</span>:{' '}
+        <span className={grn}>{'"origin/main"'}</span>
         {' }\n}'}
       </pre>
     </div>
@@ -272,7 +271,7 @@ const DataTUI = () => (
         <span className={lil}>SELECT</span> region,{' '}
         <span className={lil}>sum</span>(revenue){' '}
         <span className={lil}>FROM</span>{' '}
-        <span className={cly}>'data/sales.csv'</span>{' '}
+        <span className={cly}>{"'data/sales.csv'"}</span>{' '}
         <span className={lil}>GROUP BY</span> 1{' '}
         <span className={lil}>ORDER BY</span> 2{' '}
         <span className={lil}>DESC</span>
@@ -356,18 +355,18 @@ const Grammarly = () => (
       </p>
       <div className="border-l border-[#e2e8f0] p-3">
         <div className="rounded-md border border-[#d0d8e3] p-2.5 shadow-sm">
-          <div className="text-[10.5px] font-semibold tracking-wide text-[#e0604a] uppercase">
+          <div className="text-[10.5px] font-semibold tracking-wide text-[#b03d2d] uppercase">
             Spelling
           </div>
           <div className="mt-1 text-[13px]">
-            <span className="text-[#7f8a9c] line-through">tomorow</span> →{' '}
+            <span className="text-[#566173] line-through">tomorow</span> →{' '}
             <span className="font-semibold">tomorrow</span>
           </div>
           <div className="mt-2 w-fit rounded bg-[#1e4f9e] px-2 py-0.5 text-[11px] text-white">
             Accept
           </div>
         </div>
-        <div className="mt-2 text-[11px] text-[#7f8a9c]">
+        <div className="mt-2 text-[11px] text-[#566173]">
           2 more suggestions
         </div>
       </div>
@@ -382,9 +381,9 @@ const OpenTrace = () => {
     <div className="flex h-full flex-col bg-[#f3f6fa] text-[#141b26]">
       <div className="flex gap-4 border-b border-[#d0d8e3] px-4 py-2 text-[12px]">
         <span className="font-semibold">Flow</span>
-        <span className="text-[#7f8a9c]">Jaeger</span>
-        <span className="text-[#7f8a9c]">Ask agent</span>
-        <span className="ml-auto font-mono text-[10.5px] text-[#7f8a9c]">
+        <span className="text-[#566173]">Jaeger</span>
+        <span className="text-[#566173]">Ask agent</span>
+        <span className="ml-auto font-mono text-[10.5px] text-[#566173]">
           OpenTelemetry → ReactFlow
         </span>
       </div>
@@ -460,7 +459,7 @@ const GoogleDocConvex = () => (
     <div className="border-l border-[#e2e8f0] px-3 py-3 text-[11px]">
       <div className="mb-2 flex gap-2">
         <span className="font-semibold">Research</span>
-        <span className="text-[#7f8a9c]">Coach</span>
+        <span className="text-[#566173]">Coach</span>
       </div>
       {[0, 1].map((i) => (
         <div
@@ -554,9 +553,9 @@ const SSFF = () => {
             </div>
           ))}
         </div>
-        <div className="text-center text-[#7f8a9c]">→</div>
+        <div className="text-center text-[#566173]">→</div>
         <div className={`${box} bg-[#cdbdff]`}>integration_agent</div>
-        <div className="text-center text-[#7f8a9c]">→</div>
+        <div className="text-center text-[#566173]">→</div>
         <div className="space-y-2">
           <div className={`${box} bg-[#dbe5f5]`}>random forest</div>
           <div className={`${box} bg-[#dbe5f5]`}>neural net</div>

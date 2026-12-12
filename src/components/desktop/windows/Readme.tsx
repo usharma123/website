@@ -4,12 +4,13 @@ import Image from 'next/image'
 
 import PROJECTS from '@/data/projects'
 import { PROFILE } from '@/data/resume'
+import { AppLink } from '../AppLink'
 import type { AppId } from '../apps'
 import { useDesktop } from '../context'
 import { Icon, type IconName } from '../icons'
 
 export default function Readme() {
-  const { open, posts } = useDesktop()
+  const { posts } = useDesktop()
 
   const starts: { id: AppId; icon: IconName; label: string; note: string }[] = [
     {
@@ -39,7 +40,7 @@ export default function Readme() {
   ]
 
   return (
-    <article className="px-7 py-6">
+    <article className="mx-auto max-w-[700px] px-5 py-6 @lg:px-7">
       <header className="flex items-center gap-4">
         <Image
           src="/avatar.png"
@@ -49,7 +50,7 @@ export default function Readme() {
           className="border-ink bg-chrome h-[84px] w-[76px] shrink-0 rounded-md border-[1.5px] object-cover"
         />
         <div>
-          <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.02em]">
+          <h1 className="font-pixel mb-1 text-[38px] leading-none">
             {PROFILE.name}
           </h1>
           <p className="text-[15px]">{PROFILE.headline}</p>
@@ -81,12 +82,11 @@ export default function Readme() {
       <h2 className="text-muted mt-7 mb-2 font-mono text-[12px]">
         ## start here
       </h2>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid gap-2 @md:grid-cols-2">
         {starts.map((s) => (
-          <button
+          <AppLink
             key={s.id}
-            type="button"
-            onClick={() => open(s.id)}
+            app={s.id}
             className="border-ink bg-paper hover:bg-chrome flex items-center gap-3 rounded-md border-[1.5px] p-2.5 text-left active:translate-y-px"
           >
             <Icon name={s.icon} size={32} />
@@ -94,7 +94,7 @@ export default function Readme() {
               <span className="block text-[14px] font-semibold">{s.label}</span>
               <span className="text-muted block text-[12.5px]">{s.note}</span>
             </span>
-          </button>
+          </AppLink>
         ))}
       </div>
 

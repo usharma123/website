@@ -10,12 +10,17 @@ export type Project = {
   /** Slug of the blog post that goes deeper on this project. */
   post?: string
   featured?: boolean
+  /** Compact preview on the welcome screen. */
+  summary?: string
+  icon?: 'terminal' | 'globe' | 'box' | 'home'
 }
 
 const PROJECTS: Project[] = [
   {
     slug: 'wasmterminal',
     name: 'WASMTerminal',
+    icon: 'terminal',
+    summary: 'A Linux terminal that runs in your browser',
     description:
       'Linux terminal running entirely client-side using WebAssembly',
     kind: 'terminal',
@@ -28,6 +33,8 @@ const PROJECTS: Project[] = [
   {
     slug: 'sitefs',
     name: 'SiteFS',
+    icon: 'globe',
+    summary: 'Test websites from the command line',
     description:
       'CLI-first QA agent runtime with a live accessibility-tree shell and persistent /site evidence for crawl, diff, and CI reports',
     kind: 'agents',
@@ -38,6 +45,8 @@ const PROJECTS: Project[] = [
   {
     slug: 'packet28',
     name: 'Packet28',
+    icon: 'box',
+    summary: 'Compact diffs, logs, and traces for AI agents',
     description:
       'Context engineering layer that reduces diffs, coverage, logs, and traces into bounded packets for AI agents and CI',
     kind: 'agents',
@@ -48,6 +57,8 @@ const PROJECTS: Project[] = [
   {
     slug: 'ui-tester',
     name: 'UI-tester',
+    icon: 'home',
+    summary: 'Automated browser testing from a terminal UI',
     description:
       'AI-powered terminal UI that tests websites using browser automation and LLM analysis',
     kind: 'agents',

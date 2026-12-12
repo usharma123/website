@@ -16,20 +16,23 @@ export default function Resume() {
   const [tab, setTab] = useState<Tab>('Experience')
   return (
     <div>
+      <h1 className="sr-only">Résumé</h1>
       <Toolbar>
-        <div role="tablist" className="flex flex-wrap gap-1">
+        <div
+          role="group"
+          aria-label="Résumé sections"
+          className="flex flex-wrap gap-1"
+        >
           {TABS.map((t) => (
             <button
               key={t}
-              role="tab"
               type="button"
-              aria-selected={tab === t}
-              onClick={() => setTab(t)}
-              className={`rounded border-[1.5px] px-2.5 py-0.5 ${
-                tab === t
-                  ? 'border-ink bg-paper font-semibold'
-                  : 'text-muted hover:text-ink border-transparent'
-              }`}
+              aria-pressed={tab === t}
+              onClick={(e) => {
+                setTab(t)
+                e.currentTarget.closest('.window-content')?.scrollTo(0, 0)
+              }}
+              className="filter-button"
             >
               {t}
             </button>
@@ -37,7 +40,7 @@ export default function Resume() {
         </div>
       </Toolbar>
 
-      <div className="px-6 py-5">
+      <div className="mx-auto max-w-[820px] px-5 py-6 @lg:px-8">
         {tab === 'Experience' ? (
           <Entries
             items={EXPERIENCE.map((r) => ({
@@ -103,13 +106,13 @@ function Entries({ items }: { items: Entry[] }) {
       {items.map((e) => (
         <li key={e.key} className="relative">
           <span className="border-ink bg-marker absolute top-[7px] -left-[26px] size-[10px] rounded-full border-[1.5px]" />
-          <div className="flex flex-wrap items-baseline gap-x-3">
-            <h3 className="font-semibold">{e.title}</h3>
-            <span className="text-muted ml-auto font-mono text-[12px]">
+          <div className="flex flex-col gap-x-3 gap-y-1 @lg:flex-row @lg:items-baseline">
+            <h2 className="font-semibold">{e.title}</h2>
+            <span className="text-muted font-mono text-[12px] whitespace-nowrap @lg:ml-auto">
               {e.when}
             </span>
           </div>
-          <p className="text-muted text-[14px]">
+          <p className="text-accent mt-1 text-[14px] font-medium">
             {e.org}
             {e.where ? ` · ${e.where}` : ''}
           </p>

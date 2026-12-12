@@ -8,9 +8,9 @@ export default function SkillGrid() {
     <div className="space-y-6">
       {SKILLS.map((group) => (
         <section key={group.field}>
-          <h3 className="text-muted mb-2 font-mono text-[12px]">
+          <h2 className="text-muted mb-2 font-mono text-[12px]">
             {group.field.toLowerCase()}
-          </h3>
+          </h2>
           <ul className="grid grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-2">
             {group.skills.map((s) => (
               <SkillTile key={s.name} skill={s} />

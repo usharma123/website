@@ -8,6 +8,7 @@ import { formatDate } from '@/lib/format'
 import { APPS, DESKTOP_APPS, GAMES } from './apps'
 import { useDesktop } from './context'
 import { Icon, type IconName } from './icons'
+import { search } from './searchRanking'
 
 type Result = {
   key: string
@@ -20,22 +21,8 @@ type Result = {
   run: () => void
 }
 
-/** Title hits beat keyword hits; earlier and tighter matches score higher. */
-function score(q: string, r: Result) {
-  const title = r.title.toLowerCase()
-  const i = title.indexOf(q)
-  if (i === 0) return 100
-  if (i > 0) return 80 - i
-  const hay = `${r.detail ?? ''} ${r.keywords ?? ''}`.toLowerCase()
-  if (hay.includes(q)) return 40
-  // Loose subsequence match on the title, e.g. "gtui" → "GSuiteTUI".
-  let j = 0
-  for (const ch of title) if (ch === q[j]) j++
-  return j === q.length ? 20 : 0
-}
-
 export default function Search({ onClose }: { onClose: () => void }) {
-  const { open, openProject, openPost, posts } = useDesktop()
+  const { open, openProject, openPost, openWallpapers, posts } = useDesktop()
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const input = useRef<HTMLInputElement>(null)
@@ -53,7 +40,10 @@ export default function Search({ onClose }: { onClose: () => void }) {
       if (e.target === el) onClose()
     }
     el.addEventListener('click', onBackdrop)
-    return () => el.removeEventListener('click', onBackdrop)
+    return () => {
+      el.removeEventListener('click', onBackdrop)
+      el.close()
+    }
   }, [onClose])
 
   const all = useMemo<Result[]>(
@@ -62,6 +52,7 @@ export default function Search({ onClose }: { onClose: () => void }) {
         key: `app:${id}`,
         group: 'Apps' as const,
         title: APPS[id].label ?? APPS[id].title,
+        keywords: `${id} ${APPS[id].path ?? ''} ${id === 'readme' ? 'about me Utsav Sharma' : ''}`,
         icon: APPS[id].icon,
         run: () => open(id),
       })),
@@ -70,7 +61,7 @@ export default function Search({ onClose }: { onClose: () => void }) {
         group: 'Projects' as const,
         title: p.name,
         detail: p.description,
-        icon: 'box' as const,
+        icon: p.icon ?? ('box' as const),
         keywords: p.kind,
         run: () => openProject(p.slug),
       })),
@@ -90,7 +81,22 @@ export default function Search({ onClose }: { onClose: () => void }) {
         detail: PROFILE.email,
         icon: 'mail',
         keywords: 'contact reach hire',
-        run: () => void navigator.clipboard.writeText(PROFILE.email),
+        run: async () => {
+          try {
+            await navigator.clipboard.writeText(PROFILE.email)
+          } catch {
+            open('contact')
+          }
+        },
+      },
+      {
+        key: 'wallpaper',
+        group: 'Actions',
+        title: 'Change wallpaper',
+        icon: 'landscape',
+        keywords:
+          'desktop background theme settings appearance daylight twilight midnight',
+        run: openWallpapers,
       },
       {
         key: 'github',
@@ -109,19 +115,14 @@ export default function Search({ onClose }: { onClose: () => void }) {
         run: () => window.open(PROFILE.linkedin, '_blank', 'noreferrer'),
       },
     ],
-    [open, openProject, openPost, posts],
+    [open, openProject, openPost, openWallpapers, posts],
   )
 
   const results = useMemo(() => {
-    const q = query.trim().toLowerCase()
+    const q = query.trim()
     if (!q)
       return all.filter((r) => r.group === 'Apps' || r.key === 'copy-email')
-    return all
-      .map((r) => ({ r, s: score(q, r) }))
-      .filter((x) => x.s > 0)
-      .sort((a, b) => b.s - a.s)
-      .slice(0, 10)
-      .map((x) => x.r)
+    return search(all, q).slice(0, 12)
   }, [all, query])
 
   function choose(r: Result | undefined) {
@@ -134,7 +135,7 @@ export default function Search({ onClose }: { onClose: () => void }) {
     list.current
       ?.querySelector(`[data-index="${active}"]`)
       ?.scrollIntoView({ block: 'nearest' })
-  }, [active])
+  }, [active, query])
 
   return (
     <dialog
@@ -144,11 +145,22 @@ export default function Search({ onClose }: { onClose: () => void }) {
         e.preventDefault()
         onClose()
       }}
-      className="backdrop:bg-ink/30 mx-auto mt-[12vh] w-[calc(100%-2rem)] max-w-[560px] overflow-visible bg-transparent p-0"
+      className="text-ink backdrop:bg-ink/35 mx-auto mt-[max(12px,env(safe-area-inset-top))] w-[calc(100%-1.5rem)] max-w-[560px] bg-transparent p-0 md:mt-[10dvh]"
     >
-      <div className="border-ink bg-paper overflow-hidden rounded-xl border-[1.5px] shadow-[0_32px_64px_-24px_rgb(20_27_38/0.6)]">
-        <div className="border-rule flex items-center gap-3 border-b px-4">
-          <span className="text-muted font-mono text-[13px]">⌘K</span>
+      <div className="border-ink bg-paper overflow-hidden rounded-lg border-2">
+        <div className="border-ink bg-chrome flex items-center gap-2 border-b pr-1 pl-3 md:gap-3 md:pr-3">
+          <svg
+            width="19"
+            height="19"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            aria-hidden="true"
+          >
+            <circle cx="8" cy="8" r="5.5" />
+            <path d="M12 12l6 6" />
+          </svg>
           <input
             ref={input}
             value={query}
@@ -168,22 +180,42 @@ export default function Search({ onClose }: { onClose: () => void }) {
             }}
             placeholder="Search projects, posts, apps…"
             aria-label="Search"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded
+            autoComplete="off"
+            autoCapitalize="off"
+            enterKeyHint="go"
             aria-controls="search-results"
             aria-activedescendant={
               results[active] ? `search-${results[active].key}` : undefined
             }
-            className="placeholder:text-muted h-12 flex-1 bg-transparent text-[16px] outline-none"
+            className="placeholder:text-muted h-13 min-w-0 flex-1 bg-transparent text-[16px] outline-none"
           />
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close search"
+            className="grid size-11 place-items-center text-2xl md:size-8"
+          >
+            <span className="title-button" aria-hidden="true">
+              ×
+            </span>
+          </button>
         </div>
 
         <ul
           ref={list}
           id="search-results"
           role="listbox"
-          className="max-h-[380px] overflow-auto p-1.5"
+          aria-label="Results"
+          className="max-h-[min(440px,calc(100dvh-150px))] overflow-auto overscroll-contain p-1.5"
         >
           {results.length === 0 ? (
-            <li className="text-muted px-3 py-6 text-center text-[14px]">
+            <li
+              role="presentation"
+              className="text-muted px-3 py-6 text-center text-[14px] wrap-anywhere"
+            >
               Nothing matches “{query}”.
             </li>
           ) : null}
@@ -194,9 +226,11 @@ export default function Search({ onClose }: { onClose: () => void }) {
               role="option"
               aria-selected={i === active}
               data-index={i}
-              onPointerMove={() => setActive(i)}
+              onPointerMove={(e) => {
+                if (e.pointerType === 'mouse') setActive(i)
+              }}
               onClick={() => choose(r)}
-              className={`flex cursor-pointer items-center gap-3 rounded-md px-2.5 py-2 ${
+              className={`flex min-h-11 cursor-pointer items-center gap-3 rounded px-2.5 py-2 ${
                 i === active ? 'bg-accent-soft' : ''
               }`}
             >
@@ -218,7 +252,7 @@ export default function Search({ onClose }: { onClose: () => void }) {
           ))}
         </ul>
 
-        <div className="border-rule text-muted flex gap-4 border-t px-4 py-2 font-mono text-[11px]">
+        <div className="border-rule bg-chrome text-muted hidden gap-4 border-t px-4 py-2 font-mono text-[11px] md:flex">
           <span>↑↓ move</span>
           <span>↵ open</span>
           <span>esc close</span>

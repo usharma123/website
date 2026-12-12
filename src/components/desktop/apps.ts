@@ -1,4 +1,4 @@
-import PROJECTS from '@/data/projects'
+import PROJECTS from '../../data/projects.ts'
 import type { PostMeta } from '@/lib/posts'
 import type { IconName } from './icons'
 
@@ -18,7 +18,7 @@ export type AppId =
   | 'post'
 export type WinId = AppId | `project:${string}`
 
-type Slot = { left?: string; right?: string; top: string }
+export const TASKBAR_HEIGHT = 52
 
 export type AppSpec = {
   title: string
@@ -29,8 +29,6 @@ export type AppSpec = {
   path?: string
   w: number
   h: number
-  /** Where the window sits when it's rendered on the server. */
-  slot?: Slot
 }
 
 export const APPS: Record<AppId, AppSpec> = {
@@ -39,9 +37,8 @@ export const APPS: Record<AppId, AppSpec> = {
     label: 'Welcome',
     icon: 'home',
     path: '/',
-    w: 1080,
-    h: 820,
-    slot: { left: 'max(128px, calc(50% - 540px))', top: '24px' },
+    w: 840,
+    h: 610,
   },
   readme: {
     title: 'README.md',
@@ -82,14 +79,21 @@ export const APPS: Record<AppId, AppSpec> = {
     w: 680,
     h: 440,
   },
-  contact: { title: 'Contact', label: 'Contact', icon: 'mail', w: 440, h: 320 },
+  contact: {
+    title: 'Contact',
+    label: 'Contact',
+    icon: 'mail',
+    path: '/contact',
+    w: 440,
+    h: 390,
+  },
   games: {
     title: 'Games',
     label: 'Games',
     icon: 'arcade',
     path: '/games',
     w: 700,
-    h: 350,
+    h: 360,
   },
   blackjack: {
     title: 'Blackjack',
@@ -122,7 +126,7 @@ export const APPS: Record<AppId, AppSpec> = {
 export const PROJECT_SPEC: Omit<AppSpec, 'title'> = {
   icon: 'box',
   w: 620,
-  h: 640,
+  h: 714,
 }
 
 export const DESKTOP_APPS: AppId[] = [
@@ -143,8 +147,12 @@ export const GAMES = [
   'memory',
 ] as const satisfies AppId[]
 
-export function appForPath(pathname: string): AppId | null {
+export function appForPath(pathname: string): WinId | null {
   if (pathname.startsWith('/blog/')) return 'post'
+  if (pathname.startsWith('/work/')) {
+    const project = PROJECTS.find((p) => pathname === `/work/${p.slug}`)
+    return project ? `project:${project.slug}` : null
+  }
   const hit = (Object.keys(APPS) as AppId[]).find(
     (id) => APPS[id].path === pathname,
   )
@@ -158,7 +166,12 @@ export function specFor(
 ): AppSpec {
   if (id.startsWith('project:')) {
     const p = PROJECTS.find((p) => `project:${p.slug}` === id)
-    return { ...PROJECT_SPEC, title: p?.name ?? 'Project' }
+    return {
+      ...PROJECT_SPEC,
+      title: p?.name ?? 'Project',
+      icon: p?.icon ?? PROJECT_SPEC.icon,
+      path: p ? `/work/${p.slug}` : undefined,
+    }
   }
   const spec = APPS[id as AppId]
   if (id === 'post') {

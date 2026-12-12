@@ -6,7 +6,7 @@ export default function CodeBlock(props: ComponentProps<'pre'>) {
   return (
     <div className="group relative">
       <CopyCodeButton />
-      <pre {...props} />
+      <pre tabIndex={0} {...props} />
     </div>
   )
 }

@@ -1,17 +1,18 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-desk: #c5d0de;
-  --color-paper: #fbfcfd;
-  --color-chrome: #e6ebf2;
-  --color-ink: #141b26;
-  --color-muted: #566173;
-  --color-rule: #d0d8e3;
-  --color-accent: #1e4f9e;
-  --color-accent-soft: #dbe5f5;
-  --color-marker: #cdbdff;
+  --color-desk: #d6d8f3;
+  --color-paper: #fffdf8;
+  --color-chrome: #f0eafa;
+  --color-ink: #2c213f;
+  --color-muted: #645b74;
+  --color-rule: #d8d0e3;
+  --color-accent: #6834b9;
+  --color-accent-soft: #ebe1ff;
+  --color-marker: #d4befc;
   --color-clay: #e9c6ad;
 
+  --font-pixel: var(--font-jersey), var(--font-plex-mono), monospace;
   --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
   --font-mono:
     var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -27,6 +28,12 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+}
+
+button:not(:disabled),
+[role='button'],
+[role='tab'] {
+  cursor: pointer;
 }
 
 ::selection {
@@ -51,10 +58,123 @@ textarea:focus-visible {
 
 .wallpaper {
   background-color: var(--color-desk);
+  --label: #fff;
+  --label-shadow:
+    -1px -1px 0 #251b46, 1px -1px 0 #251b46, -1px 1px 0 #251b46,
+    1px 1px 0 #251b46, 0 2px 1px #251b46, 0 2px 5px #251b46;
+  --bar-fill: #e8dffc;
+  --bar-bevel: #fff9;
+  --control-shade: #c7b6e4;
+  --control-press: #b19cd8;
+  --title-background: #c5a8fc;
+  --button: #7442c5;
+  --button-edge: #4e2998;
+}
+
+.wallpaper-twilight,
+.wallpaper-daylight,
+.wallpaper-midnight {
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+
+.wallpaper-twilight {
+  background-image: url('/art/twilight.webp');
+}
+.wallpaper-daylight {
+  background-image: url('/art/daylight.webp');
+}
+.wallpaper-daylight.wallpaper {
+  --bar-fill: #d5ebfa;
+  --control-shade: #93bbd7;
+  --control-press: #89b2de;
+  --title-background: #96cefd;
+  --button: #265eab;
+  --button-edge: #194786;
+  --color-accent: #215495;
+  --color-accent-soft: #dceefe;
+  --color-marker: #aadcff;
+  --color-chrome: #e4f2fb;
+  --color-rule: #c3d4e4;
+}
+.wallpaper-midnight {
+  background-image: url('/art/midnight.webp');
+}
+.wallpaper-midnight.wallpaper {
+  --bar-fill: #d7dafa;
+  --control-shade: #a7aae8;
+  --control-press: #969cdd;
+  --title-background: #a5a6f7;
+  --button: #5144bc;
+  --button-edge: #302485;
+  --color-chrome: #eaeaf9;
+  --color-accent-soft: #e0dffe;
+}
+
+/* Small highlights in the evening sky, behind the desktop. */
+@media (prefers-reduced-motion: no-preference) {
+  .wallpaper:is(.wallpaper-twilight, .wallpaper-midnight)::before,
+  .wallpaper:is(.wallpaper-twilight, .wallpaper-midnight)::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    width: 11px;
+    height: 11px;
+    top: 12%;
+    left: 16%;
+    background: #fff8de;
+    clip-path: polygon(
+      40% 0,
+      60% 0,
+      60% 30%,
+      70% 30%,
+      70% 40%,
+      100% 40%,
+      100% 60%,
+      70% 60%,
+      70% 70%,
+      60% 70%,
+      60% 100%,
+      40% 100%,
+      40% 70%,
+      30% 70%,
+      30% 60%,
+      0 60%,
+      0 40%,
+      30% 40%,
+      30% 30%,
+      40% 30%
+    );
+    animation: twinkle 7s steps(6) infinite;
+  }
+  .wallpaper:is(.wallpaper-twilight, .wallpaper-midnight)::after {
+    top: 5%;
+    left: 85%;
+    animation-delay: -3.2s;
+    animation-duration: 9s;
+  }
+}
+@keyframes twinkle {
+  0%,
+  24%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  10% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.wallpaper:is(.wallpaper-dots, .wallpaper-grid, .wallpaper-plain) {
+  --label: var(--color-ink);
+  --label-shadow: none;
 }
 .wallpaper-dots {
-  background-image: radial-gradient(rgb(20 27 38 / 0.16) 1px, transparent 1px);
-  background-size: 22px 22px;
+  background-image: radial-gradient(rgb(45 27 75 / 0.24) 1px, transparent 1px);
+  background-size: 20px 20px;
 }
 .wallpaper-grid {
   background-image:
@@ -69,11 +189,161 @@ textarea:focus-visible {
     22px 22px;
 }
 
+@media (max-aspect-ratio: 6/5) {
+  .wallpaper:is(.wallpaper-twilight, .wallpaper-daylight, .wallpaper-midnight) {
+    background-size: cover;
+    background-position: 95% center;
+  }
+}
+@media (min-aspect-ratio: 2/1) {
+  .wallpaper:is(.wallpaper-twilight, .wallpaper-daylight, .wallpaper-midnight) {
+    background-size: 100% auto;
+    background-position: center 58%;
+  }
+}
+
+.desktop-workspace[data-show-desktop='true'] {
+  display: none;
+}
+.desktop-icons {
+  position: absolute;
+  top: clamp(10px, 2.4vh, 28px);
+  left: clamp(8px, 1.3vw, 26px);
+  display: grid;
+  gap: clamp(1px, calc(10.4vh - 77px), 20px);
+  max-height: calc(100% - 68px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.desktop-icon {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  width: 90px;
+  min-height: 68px;
+  padding: 4px 0;
+  color: var(--label);
+  font-size: 14px;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+  font-weight: 650;
+  text-shadow: var(--label-shadow);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  user-select: none;
+}
+.desktop-icon svg {
+  width: clamp(36px, 5.9vh, 50px);
+  height: auto;
+  filter: drop-shadow(1px 2px 0 #25183e66);
+  transition: transform 130ms ease-out;
+}
+.desktop-icon:hover,
+.desktop-icon:focus-visible {
+  background: #edeaff38;
+  border-color: #fff9;
+  outline-offset: -2px;
+}
+.desktop-icon:hover svg {
+  transform: translateY(-2px);
+}
+.desktop-icon:active svg {
+  transform: translateY(1px);
+}
+.desktop-trash {
+  position: absolute;
+  bottom: 70px;
+  right: clamp(8px, 1.3vw, 26px);
+}
+@media (max-width: 808px) {
+  .desktop-icons {
+    left: 4px;
+  }
+  .desktop-trash {
+    right: 4px;
+  }
+  .desktop-icon {
+    width: 82px;
+    font-size: 13px;
+  }
+}
+
 .win {
   box-shadow:
-    0 1px 0 rgb(20 27 38 / 0.06),
-    0 24px 48px -24px rgb(20 27 38 / 0.45);
-  animation: win-open 140ms ease-out;
+    4px 5px 0 #27173eba,
+    0 20px 46px -12px #2814415c;
+  animation: win-open 160ms ease-out;
+}
+.win[data-focused='false'] {
+  box-shadow: 3px 4px 0 #27173e77;
+}
+.title-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 42px;
+  flex: none;
+  background-color: var(--title-background);
+  border-bottom: 2px solid var(--color-ink);
+  box-shadow:
+    inset 1px 2px var(--bar-bevel),
+    inset -2px -2px #48346030;
+  padding: 0 8px 0 12px;
+  user-select: none;
+}
+.win[data-focused='false'] .title-bar {
+  background-color: var(--bar-fill);
+}
+.title-bar h2 {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font: 600 15px/1.2 var(--font-mono);
+}
+.title-bar h2::after {
+  content: '';
+  margin: 0 6px 0 14px;
+  flex: 1;
+  height: 14px;
+  background: repeating-linear-gradient(
+    to bottom,
+    #4c297c40 0 1px,
+    #ffffff75 1px 2px,
+    transparent 2px 4px
+  );
+}
+.title-button {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 4px;
+  border: 2px solid var(--color-ink);
+  box-shadow:
+    inset 2px 2px #fffc,
+    inset -2px -2px #38234530,
+    1px 1px var(--color-ink);
+  background: #fff9f6;
+  font: 600 21px/1 var(--font-sans);
+}
+.title-button:last-child {
+  background: #ffabc0;
+}
+.title-button:hover {
+  background-color: #fff;
+}
+.title-button:last-child:hover {
+  background-color: #ff7e9c;
+}
+.title-button:active {
+  box-shadow: inset 2px 2px #38234530;
+  transform: translate(1px, 1px);
 }
 
 @keyframes win-open {
@@ -87,17 +357,8 @@ textarea:focus-visible {
   .win {
     animation: none;
   }
-}
-
-/* Phones get one full-screen window at a time. */
-@media (max-width: 767px) {
-  .win {
-    inset: 0 0 auto 0 !important;
-    width: 100% !important;
-    height: 100% !important;
-    border-radius: 0 !important;
-    border-left: 0 !important;
-    border-right: 0 !important;
+  .desktop-icon svg {
+    transition: none;
   }
 }
 
@@ -107,6 +368,7 @@ textarea:focus-visible {
 .prose {
   font-size: 16.5px;
   line-height: 1.7;
+  overflow-wrap: anywhere;
 }
 
 .prose > * + * {
@@ -188,6 +450,11 @@ textarea:focus-visible {
   overflow-x: auto;
   padding: 1em 1.2em;
 }
+@media (pointer: coarse) {
+  .prose pre {
+    padding-top: 3.25em;
+  }
+}
 
 .prose hr {
   border: 0;
@@ -224,7 +491,7 @@ textarea:focus-visible {
 /* ---- Syntax highlighting (hljs classes from rehype-highlight) ---- */
 .hljs-comment,
 .hljs-quote {
-  color: #7f8a9c;
+  color: #9daac0;
   font-style: italic;
 }
 .hljs-keyword,
@@ -283,25 +550,59 @@ textarea:focus-visible {
   font-size: 13.5px;
   font-weight: 600;
   gap: 0.35em;
-  padding: 0.3em 0.75em;
+  padding: 0.4em 0.85em;
+  box-shadow: 1px 2px 0 var(--color-ink);
   white-space: nowrap;
 }
 .btn:hover {
   background: var(--color-chrome);
 }
 .btn:active {
-  transform: translateY(1px);
+  transform: translate(1px, 2px);
+  box-shadow: none;
 }
 .btn-primary {
-  background: var(--color-ink);
-  color: var(--color-paper);
+  background: var(--button);
+  color: white;
 }
 .btn-primary:hover {
-  background: var(--color-accent);
+  background: var(--button-edge);
+}
+.filter-button {
+  min-height: 32px;
+  padding: 3px 10px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--color-muted);
+  font-weight: 550;
+}
+.filter-button:hover {
+  color: var(--color-ink);
+  background: var(--color-paper);
+}
+.filter-button[aria-pressed='true'] {
+  color: var(--color-ink);
+  border-color: var(--color-ink);
+  background: var(--color-marker);
+  box-shadow: inset 1px 1px var(--control-press);
+}
+@container (max-width: 455px) {
+  .filter-button {
+    min-height: 40px;
+    padding: 2px 6px;
+    font-size: 12.5px;
+  }
+}
+@container (max-width: 365px) {
+  .filter-button {
+    min-width: 28px;
+    padding-inline: 3px;
+    font-size: 12px;
+  }
 }
 
 .win * {
-  scrollbar-color: rgb(20 27 38 / 0.35) transparent;
+  scrollbar-color: rgb(44 33 63 / 0.38) transparent;
   scrollbar-width: thin;
 }
 
@@ -313,6 +614,9 @@ textarea:focus-visible {
   .wallpaper > footer {
     display: none;
   }
+  .wallpaper[data-phone-view='app'] .desktop-workspace {
+    display: block;
+  }
   .desktop-workspace {
     top: calc(52px + env(safe-area-inset-top, 0px));
     bottom: calc(32px + env(safe-area-inset-bottom, 0px)) !important;
@@ -323,9 +627,11 @@ textarea:focus-visible {
     display: none;
   }
   .desktop-workspace .win {
+    animation: none;
     inset: 0 !important;
     width: 100% !important;
     height: 100% !important;
+    max-height: 100% !important;
     border: 0;
     border-radius: 0;
     box-shadow: none;
